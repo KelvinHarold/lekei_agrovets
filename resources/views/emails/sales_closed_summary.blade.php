@@ -31,8 +31,8 @@
             <p>{{ now()->format('l, F j, Y') }}</p>
         </div>
         <div class="content">
-            <h2>Hello Owner,</h2>
-            <p>Today's sales have been successfully closed. Here is a quick summary of the performance:</p>
+            <h2>Hello Lekei</h2>
+            <p>Today's sales have been successfully closed. Here is a quick summary of today sales</p>
 
             <div class="summary">
                 <p><strong>Total Sales:</strong> {{ number_format($totalSales, 2) }} Tsh</p>
@@ -73,7 +73,7 @@
             <p style="margin-top:20px;">Keep up the great work! This summary helps you track sales and make informed decisions for your business.</p>
         </div>
         <div class="footer">
-            &copy; {{ date('Y') }} Your Company. All rights reserved.
+            &copy; {{ date('Y') }} JCodes Technologies. All rights reserved.
         </div>
     </div>
 </body>

@@ -26,3 +26,18 @@
         });
     </script>
 @endif
+
+
+@if (session('info'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            Swal.fire({
+                icon: 'info',
+                title: 'Consider',
+                text: '{{ session('info') }}',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        });
+    </script>
+@endif

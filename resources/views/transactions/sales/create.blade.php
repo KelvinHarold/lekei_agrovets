@@ -44,7 +44,7 @@
                         </p>
 
                         <p class="fw-bold text-primary mb-3">
-                            Selling Price: KES {{ number_format($p->selling_price, 2) }}
+                            Selling Price: TSH {{ number_format($p->selling_price, 2) }}
                         </p>
 
                         <!-- Sale Button -->

@@ -57,10 +57,21 @@ class DashboardController extends Controller
                      ->sum('discount');
         });
 
+        // Total sales and purchases for pie chart
+$totalSales = StockTransaction::where('type', StockTransaction::TYPE_OUT)
+    ->whereBetween('created_at', [$start, $end])
+    ->sum('quantity');
+
+$totalPurchases = StockTransaction::where('type', StockTransaction::TYPE_IN)
+    ->whereBetween('created_at', [$start, $end])
+    ->sum('quantity');
+
+
         return view('dashboard', compact(
             'start','end','revenue','cogs','profit','discount',
             'total_products','low_stock','stock_value',
-            'labels','stockData','profitData','discountData'
+            'labels','stockData','profitData','discountData',
+             'totalSales','totalPurchases' // new variables
         ));
     }
 }

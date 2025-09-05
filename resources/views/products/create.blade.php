@@ -31,7 +31,7 @@
                     <div class="col-md-6 mb-3">
                         <label for="cost_price" class="form-label">Cost Price</label>
                         <div class="input-group">
-                            <span class="input-group-text">KES</span>
+                            <span class="input-group-text">TSH</span>
                             <input type="number" step="0.01" id="cost_price" name="cost_price" class="form-control" value="{{ old('cost_price', 0) }}" required>
                         </div>
                     </div>
@@ -40,7 +40,7 @@
                     <div class="col-md-6 mb-3">
                         <label for="selling_price" class="form-label">Selling Price</label>
                         <div class="input-group">
-                            <span class="input-group-text">KES</span>
+                            <span class="input-group-text">TSH</span>
                             <input type="number" step="0.01" id="selling_price" name="selling_price" class="form-control" value="{{ old('selling_price', 0) }}" required>
                         </div>
                     </div>

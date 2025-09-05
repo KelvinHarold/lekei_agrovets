@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KiligadgetStore</title>
+  <title>Lekei Agrovets</title>
 
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -26,6 +26,7 @@
         --secondary-color: #004d40;
         --background-color: #f0f2f5;
         --sidebar-bg: #ffffff;
+        
         --text-color: #333;
         --text-muted: #6c757d;
         --border-color: #dee2e6;
@@ -390,13 +391,13 @@
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('sales.*') ? 'active-link' : '' }}" 
                href="{{ route('sales.create') }}">
-               <i class="fas fa-shopping-cart"></i> New Sale
+               <i class="fas fa-shopping-cart"></i> Reduce Stock
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('purchases.*') ? 'active-link' : '' }}" 
                href="{{ route('purchases.create') }}">
-               <i class="fas fa-cart-plus"></i> New Purchase
+               <i class="fas fa-cart-plus"></i> Add Stock
             </a>
         </li>
         <li class="nav-item">

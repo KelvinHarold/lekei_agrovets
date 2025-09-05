@@ -2,22 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Product;
-use App\Models\StockTransaction;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Mail;
+use App\Models\Product;
+use Illuminate\Http\Request;
 use App\Mail\SalesClosedSummary;
+use App\Models\StockTransaction;
+use Illuminate\Support\Facades\Mail;
+use App\Models\DailySalesCloseDetail;
+use App\Models\DailySalesClose; 
 
 class ReportController extends Controller
 {
     // ----------------- STOCK REPORT -----------------
-// ----------------- STOCK REPORT -----------------
 public function stockReport()
 {
-    // Fetch all products that have at least one 'out' transaction
+    // Fetch all products that have at least one OUT transaction that is still open
     $products = Product::whereHas('transactions', function ($q) {
-        $q->where('type', StockTransaction::TYPE_OUT);
+        $q->where('type', StockTransaction::TYPE_OUT)
+          ->where('is_closed', false); // only open transactions
     })->get();
 
     // Total stock value (for displayed products)
@@ -143,45 +145,85 @@ public function stockReport()
     }
 
     // ----------------- CLOSE SALES -----------------
-    public function closeSales()
-    {
-        $today = Carbon::today();
-
-        // Get today's unclosed sales
-        $transactions = StockTransaction::whereDate('created_at', $today)
-            ->where('type', StockTransaction::TYPE_OUT)
-            ->where('is_closed', false)
-            ->get();
-
-        if ($transactions->isEmpty()) {
-            return back()->with('success', 'No open sales to close for today.');
-        }
-
-        // Close each sale
-        foreach ($transactions as $t) {
-            $t->is_closed = true;
-            $t->closed_at = now();
-            $t->save();
-        }
-
-        // Send summary email to owner
-        $ownerEmail = "kelvinkifunda077@gmail.com"; // ✅ you can also load from .env
-        Mail::to($ownerEmail)->send(new SalesClosedSummary($transactions));
-
-        return back()->with('success', 'Today\'s sales have been closed and sent to the owner.');
-    }
-
-    // ----------------- CLOSED TRANSACTIONS -----------------
-public function closedTransactions()
+ public function closeSales()
 {
-    // Get all closed sales (type = 'out')
-    $closedTransactions = StockTransaction::with('product')
+    $today = Carbon::today();
+
+    // Get all unclosed sales for today
+    $transactions = StockTransaction::whereDate('created_at', $today)
         ->where('type', StockTransaction::TYPE_OUT)
-        ->where('is_closed', true)
-        ->orderBy('closed_at', 'desc')
+        ->where('is_closed', false)
+        ->with('product')
         ->get();
 
-    return view('reports.closed_transactions', compact('closedTransactions'));
+    if ($transactions->isEmpty()) {
+        return back()->with('info', 'No open sales to close for today.');
+    }
+
+    // Close transactions first
+    foreach ($transactions as $t) {
+        $t->is_closed = true;
+        $t->closed_at = now();
+        $t->save();
+    }
+
+    // Totals
+    $transactionsCount = $transactions->count();
+    $totalAmount = 0;
+    $totalDiscount = 0;
+    $totalProfit = 0;
+
+    // Create daily close header
+    $dailyClose = DailySalesClose::create([
+        'date' => $today,
+        'transactions_count' => $transactionsCount,
+        'total_amount' => 0,
+        'total_discount' => 0,
+        'total_profit' => 0,
+    ]);
+
+    // Save daily details
+    foreach ($transactions as $t) {
+        //  Remaining stock after sale
+        $inStock = $t->product->quantity ?? 0;
+
+        $sold = $t->quantity;
+        $cost = $t->product->cost_price;
+        $price = $t->product->selling_price;
+        $discount = $t->discount ?? 0;
+        $profit = ($sold * $price) - ($sold * $cost) - $discount;
+
+        DailySalesCloseDetail::create([
+            'daily_sales_close_id' => $dailyClose->id,
+            'product_name' => $t->product->name,
+            'in_stock' => $inStock,
+            'sold' => $sold,
+            'cost_price' => $cost,
+            'selling_price' => $price,
+            'discount' => $discount,
+            'profit' => $profit,
+            'status' => 'Closed',
+        ]);
+
+        $totalAmount += $sold * $price;
+        $totalDiscount += $discount;
+        $totalProfit += $profit;
+    }
+
+    // Update totals in the daily close header
+    $dailyClose->update([
+        'total_amount' => $totalAmount,
+        'total_discount' => $totalDiscount,
+        'total_profit' => $totalProfit,
+    ]);
+
+    // Send summary email
+    $ownerEmail = "kelvinkifunda077@gmail.com";
+    Mail::to($ownerEmail)->send(new SalesClosedSummary($transactions));
+
+    return back()->with('success', 'Today\'s sales closed, stored, and sent to owner.');
 }
+
+
 
 }

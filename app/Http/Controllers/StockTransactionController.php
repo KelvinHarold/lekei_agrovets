@@ -8,11 +8,22 @@ use Illuminate\Http\Request;
 
 class StockTransactionController extends Controller
 {
-    public function index()
-    {
-        $transactions = StockTransaction::with('product')->latest()->paginate(10);
-        return view('transactions.index', compact('transactions'));
-    }
+   public function index()
+{
+    // Stock In (Purchases)
+    $stockIn = StockTransaction::with('product')
+        ->where('type', 'in')
+        ->latest() // newest first
+        ->paginate(5, ['*'], 'stock_in'); // custom page name
+
+    // Stock Out (Sales)
+    $stockOut = StockTransaction::with('product')
+        ->where('type', 'out')
+        ->latest()
+        ->paginate(5, ['*'], 'stock_out');
+
+    return view('transactions.index', compact('stockIn', 'stockOut'));
+}
 
     public function show(StockTransaction $transaction)
     {

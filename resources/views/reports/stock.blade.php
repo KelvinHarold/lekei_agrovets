@@ -7,11 +7,11 @@
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Stock Report</h1>
+            <h1 class="h3 mb-0 text-gray-800">Today's Stock Sales Calculations</h1>
             <p class="mb-0">An overview of your current stock levels and sales performance.</p>
         </div>
         <div>
-            <a href="{{ route('report.closed') }}" class="btn btn-info shadow-sm me-2">
+            <a href="{{ route('daily-sales-closes.index') }}" class="btn btn-info shadow-sm me-2">
                 <i class="fas fa-eye fa-sm text-white-50"></i> View Closed Sales
             </a>
             <form method="POST" action="{{ route('transactions.closeSales') }}" class="d-inline" onsubmit="return confirm('Are you sure you want to close today\'s sales? This action cannot be undone.')">
@@ -30,7 +30,7 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Products</div>
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Products Sold</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $products->count() }}</div>
                         </div>
                         <div class="col-auto">
@@ -45,7 +45,7 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Stock Value</div>
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Stock Reduced</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">TSH {{ number_format($total_stock_value, 2) }}</div>
                         </div>
                         <div class="col-auto">

@@ -6,6 +6,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DailySalesCloseController;
 use App\Http\Controllers\StockTransactionController;
 
 
@@ -22,11 +23,10 @@ Route::middleware('auth')->group(function () {
 
 
 
-
-
+// Redirect root to login
 Route::get('/', [AuthController::class, 'showLogin'])->name('login');
 
-
+// Home/Dashboard
 Route::get('/index', [DashboardController::class, 'index'])->name('index.page');
 
 
@@ -65,7 +65,7 @@ Route::middleware(['auth'])->group(function () {
 
 
 
-
+// Authentication Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -78,4 +78,17 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.st
 
 
 
+
+// Daily Sales Close Routes
+Route::get('/daily-sales-closes', [DailySalesCloseController::class, 'index'])
+    ->name('daily-sales-closes.index');
+
+
+    // Export daily sales close details to Excel
+    Route::get('/daily-sales-closes/export', [DailySalesCloseController::class, 'export'])->name('daily-sales-closes.export');
+
+
+// Export product stock range to Excel
+    Route::get('products/{product}/export-stock-range', [ProductController::class, 'exportStockRange'])
+    ->name('products.export-stock-range');
 

@@ -42,7 +42,7 @@
                         </p>
 
                         <p class="fw-bold text-info mb-3">
-                            Buying Price: KES {{ number_format($p->cost_price, 2) }}
+                            Buying Price: TSH {{ number_format($p->cost_price, 2) }}
                         </p>
 
                         <!-- Purchase Button -->

@@ -102,38 +102,45 @@
                 </div>
             </div>
         </div>
-        <div class="col-lg-4">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-danger">Low Stock Items <span class="badge bg-danger rounded-pill">{{ $low_stock->count() }}</span></h6>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <tbody>
-                                @forelse($low_stock as $p)
-                                <tr>
-                                    <td>{{ $p->name }}</td>
-                                    <td>
-                                        <span class="badge {{ $p->quantity <= 0 ? 'bg-danger' : 'bg-warning' }} text-dark">{{ $p->quantity }}</span>
-                                    </td>
-                                    <td>
-                                        <a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-primary">
-                                            Edit
-                                        </a>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr><td class="text-center">No low stock items.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+       <div class="col-lg-4">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-danger">Low Stock Items <span class="badge bg-danger rounded-pill">{{ $low_stock->count() }}</span></h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <tbody>
+                        @forelse($low_stock as $p)
+                        <tr>
+                            <td>{{ $p->name }}</td>
+                            <td>
+                                <span class="badge {{ $p->quantity <= 0 ? 'bg-danger' : 'bg-warning' }} text-dark">{{ $p->quantity }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr><td class="text-center">No low stock items.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
+
+    <!-- Pie Chart directly below Low Stock card -->
+    <div class="card shadow-sm mb-4 mt-3">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-secondary">Sales vs Purchases</h6>
+        </div>
+        <div class="card-body">
+            <canvas id="salesPieChart" height="200"></canvas>
+        </div>
+    </div>
 </div>
+
 
 <!-- Chart.js Script -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -186,6 +193,29 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+// Sales vs Purchases Pie Chart
+const pieCtx = document.getElementById('salesPieChart').getContext('2d');
+new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+        labels: ['Sales', 'Purchases'],
+        datasets: [{
+            data: [{{ $totalSales }}, {{ $totalPurchases }}],
+            backgroundColor: ['rgba(220, 53, 69, 0.6)', 'rgba(54, 185, 204, 0.6)'],
+            borderColor: ['rgba(220, 53, 69, 1)', 'rgba(54, 185, 204, 1)'],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { callbacks: { label: function(context) { return context.label + ': ' + context.raw; } } }
+        }
+    }
+});
+
 </script>
 
 <style>

@@ -6,6 +6,9 @@ use App\Models\Product;
 use App\Models\StockTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+  use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ProductStockRangeExport;
+use Carbon\Carbon;
 
 class ProductController extends Controller
 {
@@ -118,10 +121,31 @@ class ProductController extends Controller
 
     public function show(Product $product)
     {
-        $transactions = $product->transactions()->latest()->paginate(2);
+        $transactions = $product->transactions()->latest()->paginate(5);
         return view('products.show', compact('product','transactions'));
     }
 
+  
+
+public function exportStockRange(Request $request, Product $product)
+{
+    $request->validate([
+        'start_date' => 'required|date',
+        'end_date' => 'required|date|after_or_equal:start_date',
+    ]);
+
+    $start = Carbon::parse($request->start_date)->startOfDay();
+    $end = Carbon::parse($request->end_date)->endOfDay();
+
+    $transactions = $product->transactions()
+        ->whereBetween('created_at', [$start, $end])
+        ->get();
+
+    return Excel::download(
+        new ProductStockRangeExport($product, $transactions, $start, $end),
+        'stock_report_' . $product->id . '.xlsx'
+    );
+}
 
 
 }
