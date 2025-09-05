@@ -16,74 +16,35 @@
     </div>
 
     <!-- Product Grid -->
-    <div class="row">
+    <div class="row g-3">
         @forelse($products as $p)
-            <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                 <div class="card shadow-sm h-100 product-card">
-                    <!-- Product Image -->
                     <div class="position-relative">
                         @if($p->image)
-                            <img src="{{ asset('storage/' . $p->image) }}" class="card-img-top" alt="{{ $p->name }}" style="height: 200px; object-fit: cover;">
+                            <img src="{{ asset('storage/' . $p->image) }}" class="card-img-top" alt="{{ $p->name }}" style="height:150px; object-fit:cover;">
                         @else
-                            <img src="{{ asset('images/default.png') }}" class="card-img-top" alt="No Image" style="height: 200px; object-fit: cover;">
+                            <img src="{{ asset('images/default.png') }}" class="card-img-top" alt="No Image" style="height:150px; object-fit:cover;">
                         @endif
 
-                        <!-- Low Stock Badge -->
                         @if($p->quantity <= 5)
-                            <span class="badge bg-warning position-absolute top-0 end-0 m-2">Low Stock</span>
+                            <span class="badge bg-warning position-absolute top-0 end-0 m-1">Low Stock</span>
                         @endif
                     </div>
 
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title text-dark fw-bold">{{ $p->name }}</h5>
-                        
-                        <p class="mb-1 text-muted">
-                            <strong>Stock:</strong> {{ $p->quantity }} units
-                        </p>
+                    <div class="card-body d-flex flex-column p-2">
+                        <h6 class="card-title text-dark fw-bold mb-1">{{ $p->name }}</h6>
+                        <small class="text-muted mb-1">Stock: {{ $p->quantity }} units</small>
+                        <span class="fw-bold text-info mb-2">TSH {{ number_format($p->cost_price, 0) }}</span>
 
-                        <p class="fw-bold text-info mb-3">
-                            Buying Price: TSH {{ number_format($p->cost_price, 2) }}
-                        </p>
-
-                        <!-- Purchase Button -->
-                        <button class="btn btn-info mt-auto" data-bs-toggle="modal"
-                                data-bs-target="#purchaseModal{{ $p->id }}">
+                        <button class="btn btn-sm btn-info mt-auto purchase-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#purchaseModal"
+                                data-id="{{ $p->id }}"
+                                data-name="{{ $p->name }}">
                             <i class="fas fa-plus me-1"></i> Add Stock
                         </button>
                     </div>
-                </div>
-            </div>
-
-            <!-- Purchase Modal -->
-            <div class="modal fade" id="purchaseModal{{ $p->id }}" tabindex="-1" aria-labelledby="purchaseModalLabel{{ $p->id }}" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <form method="post" action="{{ route('purchases.store') }}">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $p->id }}">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="purchaseModalLabel{{ $p->id }}">Purchase {{ $p->name }}</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="mb-3">
-                                    <label for="quantity" class="form-label">Quantity</label>
-                                    <input type="number" id="quantity" name="quantity" class="form-control" 
-                                           value="1" min="1" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="notes" class="form-label">Notes</label>
-                                    <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Optional notes..."></textarea>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-success">
-                                    <i class="fas fa-save me-1"></i> Save Purchase
-                                </button>
-                            </div>
-                        </div>
-                    </form>
                 </div>
             </div>
         @empty
@@ -95,67 +56,72 @@
         @endforelse
     </div>
 
-    <!-- Pagination Links -->
+    <!-- Pagination -->
     @if($products->hasPages())
-    <div class="d-flex justify-content-center mt-4">
-        <nav>
-            <ul class="pagination pagination-sm">
-                {{-- Previous Page Link --}}
-                @if ($products->onFirstPage())
-                    <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
-                @else
-                    <li class="page-item"><a class="page-link" href="{{ $products->previousPageUrl() }}">&laquo;</a></li>
-                @endif
-
-                {{-- Pagination Elements --}}
-                @foreach ($products->getUrlRange(1, $products->lastPage()) as $page => $url)
-                    @if ($page == $products->currentPage())
-                        <li class="page-item active"><span class="page-link">{{ $page }}</span></li>
-                    @else
-                        <li class="page-item"><a class="page-link" href="{{ $url }}">{{ $page }}</a></li>
-                    @endif
-                @endforeach
-
-                {{-- Next Page Link --}}
-                @if ($products->hasMorePages())
-                    <li class="page-item"><a class="page-link" href="{{ $products->nextPageUrl() }}">&raquo;</a></li>
-                @else
-                    <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
-                @endif
-            </ul>
-        </nav>
-    </div>
+        <div class="d-flex justify-content-center mt-4">
+            {{ $products->links() }}
+        </div>
     @endif
-
 </div>
 
+<!-- Reusable Purchase Modal -->
+<div class="modal fade" id="purchaseModal" tabindex="-1" aria-labelledby="purchaseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{{ route('purchases.store') }}">
+            @csrf
+            <input type="hidden" name="product_id" id="modalProductId">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="purchaseModalLabel">Add Stock</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity" id="modalQuantity" class="form-control" value="1" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Optional notes..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i> Save Purchase
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const purchaseModal = document.getElementById('purchaseModal');
+    const modalTitle = purchaseModal.querySelector('.modal-title');
+    const modalProductId = document.getElementById('modalProductId');
+
+    document.querySelectorAll('.purchase-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const name = this.dataset.name;
+            const id = this.dataset.id;
+
+            modalTitle.textContent = `Add Stock for "${name}"`;
+            modalProductId.value = id;
+        });
+    });
+});
+</script>
+
 <style>
-    .product-card {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .product-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
-    }
-    /* Pagination styling to match card theme */
-    .pagination .page-item .page-link {
-        color: #4e73df;
-        border-radius: 0.25rem;
-        margin: 0 2px;
-    }
-    .pagination .page-item.active .page-link {
-        background-color: #4e73df;
-        border-color: #4e73df;
-        color: #fff;
-    }
-    .pagination .page-item.disabled .page-link {
-        color: #6c757d;
-        pointer-events: none;
-        background-color: #f8f9fa;
-        border-color: #dee2e6;
-    }
-    .pagination .page-item .page-link:hover {
-        background-color: #e2e6ea;
-    }
+.product-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.4rem 0.8rem rgba(0,0,0,0.15) !important;
+}
 </style>
 @endsection
