@@ -46,7 +46,7 @@
                                 data-name="{{ $p->name }}"
                                 data-max="{{ $p->quantity }}"
                                 {{ $p->quantity <= 0 ? 'disabled' : '' }}>
-                            <i class="fas fa-cash-register me-1"></i> Sell
+                            <i class="fas fa-cash-register me-1"></i> Reduce Stock
                         </button>
                     </div>
                 </div>

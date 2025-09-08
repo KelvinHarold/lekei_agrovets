@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lekei Agrovets</title>
+  <title>Kiligadgets Store</title>
 
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -399,6 +399,21 @@
                href="{{ route('purchases.create') }}">
                <i class="fas fa-cart-plus"></i> Add Stock
             </a>
+
+            <li class="nav-item">
+    <a class="nav-link {{ request()->routeIs('expenses.*') ? 'active-link' : '' }}" 
+       href="{{ route('expenses.index') }}">
+       <i class="fas fa-money-bill-wave"></i> Expenses
+    </a>
+</li>
+
+   <li class="nav-item">
+    <a class="nav-link {{ request()->routeIs('reports.profit-loss') ? 'active-link' : '' }}" 
+       href="{{ route('reports.profit-loss') }}">
+       <i class="fas fa-file-invoice-dollar"></i> Profit & Loss Analysis
+    </a>
+</li>
+ 
         </li>
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('reports.stock') ? 'active-link' : '' }}" 
@@ -407,6 +422,8 @@
             </a>
         </li>
     </ul>
+
+
 
     <div class="logout-form">
         <form method="POST" action="{{ route('logout') }}">

@@ -8,7 +8,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DailySalesCloseController;
 use App\Http\Controllers\StockTransactionController;
-
+use App\Http\Controllers\ExpenseController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/admin/dashboard', function () {
@@ -92,3 +92,35 @@ Route::get('/daily-sales-closes', [DailySalesCloseController::class, 'index'])
     Route::get('products/{product}/export-stock-range', [ProductController::class, 'exportStockRange'])
     ->name('products.export-stock-range');
 
+
+   
+
+// List all expenses
+Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+
+// Show form to create a new expense
+Route::get('expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+
+// Store a new expense
+Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+
+// Show a single expense (optional)
+Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->name('expenses.show');
+
+// Show form to edit an expense
+Route::get('expenses/{expense}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
+
+// Update an existing expense
+Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+
+// Delete an expense
+Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+
+
+// Profit & Loss Report
+Route::get('/reports/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');
+Route::post('/reports/profit-loss/calculate', [ReportController::class, 'calculateProfitLoss'])->name('reports.profit-loss.calculate');
+
+
+// Profit & Loss PDF
+Route::post('/reports/profit-loss/pdf', [ReportController::class, 'profitLossPDF'])->name('reports.profit-loss.pdf');

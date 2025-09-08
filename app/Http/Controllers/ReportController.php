@@ -1,18 +1,105 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use PDF;
 use Carbon\Carbon;
+use App\Models\Expense;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Mail\SalesClosedSummary;
+use App\Models\DailySalesClose; 
 use App\Models\StockTransaction;
 use Illuminate\Support\Facades\Mail;
 use App\Models\DailySalesCloseDetail;
-use App\Models\DailySalesClose; 
+
 
 class ReportController extends Controller
 {
+
+     // Show the initial Profit & Loss page
+    public function profitLoss(Request $request)
+    {
+        $start = $request->query('start') ? Carbon::parse($request->query('start'))->startOfDay() : Carbon::now()->startOfMonth();
+        $end   = $request->query('end') ? Carbon::parse($request->query('end'))->endOfDay() : Carbon::now()->endOfDay();
+
+        $totals = StockTransaction::where('type', StockTransaction::TYPE_OUT)
+                    ->whereBetween('created_at', [$start, $end])
+                    ->selectRaw('SUM(unit_price * quantity) as total_sales, SUM(discount) as total_discount, SUM((unit_price - unit_cost) * quantity - discount) as total_profit')
+                    ->first();
+
+        $totalExpenses = Expense::whereBetween('expense_date', [$start, $end])->sum('amount');
+
+        return view('reports.profit-loss', compact('start', 'end', 'totals', 'totalExpenses'));
+    }
+
+
+public function profitLossPDF(Request $request)
+{
+    $start = Carbon::parse($request->start)->startOfDay();
+    $end   = Carbon::parse($request->end)->endOfDay();
+
+    // Stock In
+    $stockIn = StockTransaction::join('products', 'products.id', '=', 'stock_transactions.product_id')
+        ->where('type', 'in')
+        ->whereBetween('stock_transactions.created_at', [$start, $end])
+        ->selectRaw('products.name as product_name, SUM(stock_transactions.quantity) as total_in, SUM(stock_transactions.quantity * stock_transactions.unit_cost) as total_cost')
+        ->groupBy('products.name')
+        ->get();
+
+    // Stock Out
+    $stockOut = StockTransaction::join('products', 'products.id', '=', 'stock_transactions.product_id')
+        ->where('type', 'out')
+        ->whereBetween('stock_transactions.created_at', [$start, $end])
+        ->selectRaw('products.name as product_name, SUM(stock_transactions.quantity) as total_out, SUM(stock_transactions.discount) as total_discount, SUM((stock_transactions.unit_price - stock_transactions.unit_cost) * stock_transactions.quantity - stock_transactions.discount) as profit')
+        ->groupBy('products.name')
+        ->get();
+
+    // Totals
+    $totalDiscount = $stockOut->sum('total_discount');
+    $totalProfit = $stockOut->sum('profit');
+    $totalExpenses = Expense::whereBetween('expense_date', [$start, $end])->sum('amount');
+    $netProfit = $totalProfit - $totalExpenses;
+    $status = $netProfit >= 0 ? 'Profit' : 'Loss';
+
+    // Generate PDF
+    $pdf = Pdf::loadView('reports.profit-loss-pdf', [
+        'start' => $start,
+        'end' => $end,
+        'stockIn' => $stockIn,
+        'stockOut' => $stockOut,
+        'totalExpenses' => $totalExpenses,
+        'totalDiscount' => $totalDiscount,
+        'totalProfit' => $totalProfit,
+        'netProfit' => $netProfit,
+        'status' => $status,
+    ]);
+
+    return $pdf->download('profit_loss_report_' . $start->format('Ymd') . '_' . $end->format('Ymd') . '.pdf');
+}
+
+
+
+    // Calculate Net Profit / Loss
+    public function calculateProfitLoss(Request $request)
+    {
+        $start = Carbon::parse($request->start)->startOfDay();
+        $end   = Carbon::parse($request->end)->endOfDay();
+
+        $totals = StockTransaction::where('type', StockTransaction::TYPE_OUT)
+                    ->whereBetween('created_at', [$start, $end])
+                    ->selectRaw('SUM(unit_price * quantity) as total_sales, SUM(discount) as total_discount, SUM((unit_price - unit_cost) * quantity - discount) as total_profit')
+                    ->first();
+
+        $totalExpenses = Expense::whereBetween('expense_date', [$start, $end])->sum('amount');
+
+        $netProfit = $totals->total_profit - $totalExpenses;
+        $status = $netProfit >= 0 ? 'Profit' : 'Loss';
+
+        return view('reports.profit-loss', compact('start', 'end', 'totals', 'totalExpenses', 'netProfit', 'status'));
+    }
+
+
+    
     // ----------------- STOCK REPORT -----------------
 public function stockReport()
 {

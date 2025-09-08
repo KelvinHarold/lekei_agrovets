@@ -12,9 +12,9 @@ class UserSeeder extends Seeder
     {
         // Admin User
         User::create([
-            'name' => 'Lekei',
-            'email' => 'lekeiagrovets@gmail.com',
-            'password' => Hash::make('lekeiagrovets@12345'),
+            'name' => 'admin',
+            'email' => 'admin@gmail.com',
+            'password' => Hash::make('admin12345'),
         ]);
     }
 }

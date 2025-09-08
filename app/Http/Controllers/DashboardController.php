@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\StockTransaction;
+use App\Models\Expense;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -20,7 +21,7 @@ class DashboardController extends Controller
             ? Carbon::parse($request->query('end'))->endOfDay() 
             : Carbon::now()->endOfDay();
 
-        // Revenue, COGS and Discounts in selected range
+        // Revenue, COGS, and Discounts in selected range
         $stats = StockTransaction::where('type', StockTransaction::TYPE_OUT)
             ->whereBetween('created_at', [$start, $end])
             ->selectRaw('
@@ -33,7 +34,11 @@ class DashboardController extends Controller
         $revenue  = (float) $stats->revenue;
         $cogs     = (float) $stats->cost;
         $discount = (float) $stats->discount;
-        $profit   = $revenue - $cogs - $discount;
+        $profit   = $revenue - $cogs - $discount; // Profit from sales only
+
+        // Total expenses in the same range (separate)
+        $totalExpenses = Expense::whereBetween('expense_date', [$start, $end])
+                                ->sum('amount');
 
         // Global stats
         $total_products = Product::count();
@@ -57,21 +62,20 @@ class DashboardController extends Controller
                      ->sum('discount');
         });
 
-        // Total sales and purchases for pie chart
-$totalSales = StockTransaction::where('type', StockTransaction::TYPE_OUT)
-    ->whereBetween('created_at', [$start, $end])
-    ->sum('quantity');
+        // Total Sales & Purchases in monetary value
+        $totalSales = StockTransaction::where('type', StockTransaction::TYPE_OUT)
+            ->whereBetween('created_at', [$start, $end])
+            ->sum(DB::raw('unit_price * quantity'));
 
-$totalPurchases = StockTransaction::where('type', StockTransaction::TYPE_IN)
-    ->whereBetween('created_at', [$start, $end])
-    ->sum('quantity');
-
+        $totalPurchases = StockTransaction::where('type', StockTransaction::TYPE_IN)
+            ->whereBetween('created_at', [$start, $end])
+            ->sum(DB::raw('unit_cost * quantity'));
 
         return view('dashboard', compact(
-            'start','end','revenue','cogs','profit','discount',
+            'start','end','revenue','cogs','profit','discount','totalExpenses',
             'total_products','low_stock','stock_value',
             'labels','stockData','profitData','discountData',
-             'totalSales','totalPurchases' // new variables
+            'totalSales','totalPurchases'
         ));
     }
 }
